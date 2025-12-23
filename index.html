@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MP4다운로더 & GIF생성기</title>
+    <script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <svg class="icon icon-lg" viewBox="0 0 24 24">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                MP4다운로더 & GIF생성기
+            </h1>
+            <p class="subtitle">MP4 비디오를 GIF 파일로 변환합니다</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('url')">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+                URL에서 변환
+            </button>
+            <button class="tab" onclick="switchTab('file')">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                파일 업로드
+            </button>
+        </div>
+
+        <div id="urlTab" class="tab-content active">
+            <div class="input-group">
+                <label>
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                    </svg>
+                    비디오 URL
+                </label>
+                <input type="text" id="videoUrl" placeholder="https://.../*.mp4">
+            </div>
+            <button class="btn btn-primary" onclick="loadFromUrl()">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                비디오 불러오기
+            </button>
+
+            <div class="info-box">
+                <h3>
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    CORS 제한 안내
+                </h3>
+                <p>트위터 서버의 보안 정책으로 인해 URL에서 직접 변환이 제한됩니다.</p>
+                <p><strong>파일 업로드 탭을 사용하시는 것을 권장합니다.</strong></p>
+                
+                <h3 style="margin-top: 20px;">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                </h3>
+                <ol>
+                    <li>비디오 URL을 복사하여 붙여넣기</li>
+                    <li>MP4 파일 다운로드</li>
+                    <li><strong>파일 업로드</strong> 탭에서 다운받은 파일 업로드</li>
+                    <li>GIF로 변환</li>
+                </ol>
+            </div>
+        </div>
+
+        <div id="fileTab" class="tab-content">
+            <div class="input-group">
+                <label>
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                        <polyline points="13 2 13 9 20 9"></polyline>
+                    </svg>
+                    비디오 파일 선택
+                </label>
+                <input type="file" id="videoFile" accept="video/*" onchange="loadFromFile()">
+            </div>
+
+            <div class="info-box">
+                <h3>
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    사용 방법
+                </h3>
+                <ul>
+                    <li>.mp4,.webm 확장자 비디오 선택</li>
+                    <li>최대 10초까지 변환 가능</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="preview" id="preview">
+            <video id="video" controls loop muted></video>
+            
+            <div class="settings">
+                <div class="setting-item">
+                    <label>품질</label>
+                    <select id="quality">
+                        <option value="1">최고 품질 (느림)</option>
+                        <option value="5">높은 품질</option>
+                        <option value="10" selected>보통 (권장)</option>
+                        <option value="15">낮은 품질 (빠름)</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>FPS (초당 프레임)</label>
+                    <select id="fps">
+                        <option value="5">5 FPS (작은 용량)</option>
+                        <option value="10" selected>10 FPS (권장)</option>
+                        <option value="15">15 FPS</option>
+                        <option value="20">20 FPS (큰 용량)</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>최대 너비 (px)</label>
+                    <input type="number" id="maxWidth" value="480" min="200" max="800" step="20">
+                </div>
+                <div class="setting-item">
+                    <label>최대 길이 (초)</label>
+                    <input type="number" id="maxDuration" value="10" min="1" max="20">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="convertToGif()">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <polyline points="1 20 1 14 7 14"></polyline>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+                GIF로 변환하기
+            </button>
+            <button class="btn btn-success" id="downloadBtn" style="display:none" onclick="downloadGif()">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                GIF 다운로드
+            </button>
+        </div>
+
+        <div class="progress" id="progress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <footer class="footer">
+            <p class="disclaimer">
+                ⚠️ 본 도구는 <strong>학습 목적</strong>으로 제작되었습니다.<br>
+                타인의 저작물을 무단으로 사용하거나 영리적 목적으로 활용하지 마십시오.<br>
+                모든 콘텐츠의 저작권은 원 제작자에게 있으며, 사용자는 저작권법을 준수할 책임이 있습니다.
+            </p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
